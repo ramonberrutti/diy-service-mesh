@@ -19,8 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	ServiceMeshService_GetServices_FullMethodName     = "/sm.v1.ServiceMeshService/GetServices"
-	ServiceMeshService_WatchServices_FullMethodName   = "/sm.v1.ServiceMeshService/WatchServices"
+	ServiceMeshService_GetService_FullMethodName      = "/sm.v1.ServiceMeshService/GetService"
+	ServiceMeshService_WatchService_FullMethodName    = "/sm.v1.ServiceMeshService/WatchService"
 	ServiceMeshService_SignCertificate_FullMethodName = "/sm.v1.ServiceMeshService/SignCertificate"
 )
 
@@ -28,8 +28,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ServiceMeshServiceClient interface {
-	GetServices(ctx context.Context, in *GetServicesRequest, opts ...grpc.CallOption) (*GetServicesResponse, error)
-	WatchServices(ctx context.Context, in *WatchServicesRequest, opts ...grpc.CallOption) (ServiceMeshService_WatchServicesClient, error)
+	GetService(ctx context.Context, in *GetServicesRequest, opts ...grpc.CallOption) (*GetServicesResponse, error)
+	WatchService(ctx context.Context, in *WatchServicesRequest, opts ...grpc.CallOption) (ServiceMeshService_WatchServiceClient, error)
 	// SignCertificate signs a certificate signing request (CSR) and returns the signed certificate.
 	SignCertificate(ctx context.Context, in *SignCertificateRequest, opts ...grpc.CallOption) (*SignCertificateResponse, error)
 }
@@ -42,21 +42,21 @@ func NewServiceMeshServiceClient(cc grpc.ClientConnInterface) ServiceMeshService
 	return &serviceMeshServiceClient{cc}
 }
 
-func (c *serviceMeshServiceClient) GetServices(ctx context.Context, in *GetServicesRequest, opts ...grpc.CallOption) (*GetServicesResponse, error) {
+func (c *serviceMeshServiceClient) GetService(ctx context.Context, in *GetServicesRequest, opts ...grpc.CallOption) (*GetServicesResponse, error) {
 	out := new(GetServicesResponse)
-	err := c.cc.Invoke(ctx, ServiceMeshService_GetServices_FullMethodName, in, out, opts...)
+	err := c.cc.Invoke(ctx, ServiceMeshService_GetService_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *serviceMeshServiceClient) WatchServices(ctx context.Context, in *WatchServicesRequest, opts ...grpc.CallOption) (ServiceMeshService_WatchServicesClient, error) {
-	stream, err := c.cc.NewStream(ctx, &ServiceMeshService_ServiceDesc.Streams[0], ServiceMeshService_WatchServices_FullMethodName, opts...)
+func (c *serviceMeshServiceClient) WatchService(ctx context.Context, in *WatchServicesRequest, opts ...grpc.CallOption) (ServiceMeshService_WatchServiceClient, error) {
+	stream, err := c.cc.NewStream(ctx, &ServiceMeshService_ServiceDesc.Streams[0], ServiceMeshService_WatchService_FullMethodName, opts...)
 	if err != nil {
 		return nil, err
 	}
-	x := &serviceMeshServiceWatchServicesClient{stream}
+	x := &serviceMeshServiceWatchServiceClient{stream}
 	if err := x.ClientStream.SendMsg(in); err != nil {
 		return nil, err
 	}
@@ -66,16 +66,16 @@ func (c *serviceMeshServiceClient) WatchServices(ctx context.Context, in *WatchS
 	return x, nil
 }
 
-type ServiceMeshService_WatchServicesClient interface {
+type ServiceMeshService_WatchServiceClient interface {
 	Recv() (*WatchServicesResponse, error)
 	grpc.ClientStream
 }
 
-type serviceMeshServiceWatchServicesClient struct {
+type serviceMeshServiceWatchServiceClient struct {
 	grpc.ClientStream
 }
 
-func (x *serviceMeshServiceWatchServicesClient) Recv() (*WatchServicesResponse, error) {
+func (x *serviceMeshServiceWatchServiceClient) Recv() (*WatchServicesResponse, error) {
 	m := new(WatchServicesResponse)
 	if err := x.ClientStream.RecvMsg(m); err != nil {
 		return nil, err
@@ -96,8 +96,8 @@ func (c *serviceMeshServiceClient) SignCertificate(ctx context.Context, in *Sign
 // All implementations should embed UnimplementedServiceMeshServiceServer
 // for forward compatibility
 type ServiceMeshServiceServer interface {
-	GetServices(context.Context, *GetServicesRequest) (*GetServicesResponse, error)
-	WatchServices(*WatchServicesRequest, ServiceMeshService_WatchServicesServer) error
+	GetService(context.Context, *GetServicesRequest) (*GetServicesResponse, error)
+	WatchService(*WatchServicesRequest, ServiceMeshService_WatchServiceServer) error
 	// SignCertificate signs a certificate signing request (CSR) and returns the signed certificate.
 	SignCertificate(context.Context, *SignCertificateRequest) (*SignCertificateResponse, error)
 }
@@ -106,11 +106,11 @@ type ServiceMeshServiceServer interface {
 type UnimplementedServiceMeshServiceServer struct {
 }
 
-func (UnimplementedServiceMeshServiceServer) GetServices(context.Context, *GetServicesRequest) (*GetServicesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetServices not implemented")
+func (UnimplementedServiceMeshServiceServer) GetService(context.Context, *GetServicesRequest) (*GetServicesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetService not implemented")
 }
-func (UnimplementedServiceMeshServiceServer) WatchServices(*WatchServicesRequest, ServiceMeshService_WatchServicesServer) error {
-	return status.Errorf(codes.Unimplemented, "method WatchServices not implemented")
+func (UnimplementedServiceMeshServiceServer) WatchService(*WatchServicesRequest, ServiceMeshService_WatchServiceServer) error {
+	return status.Errorf(codes.Unimplemented, "method WatchService not implemented")
 }
 func (UnimplementedServiceMeshServiceServer) SignCertificate(context.Context, *SignCertificateRequest) (*SignCertificateResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SignCertificate not implemented")
@@ -127,42 +127,42 @@ func RegisterServiceMeshServiceServer(s grpc.ServiceRegistrar, srv ServiceMeshSe
 	s.RegisterService(&ServiceMeshService_ServiceDesc, srv)
 }
 
-func _ServiceMeshService_GetServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ServiceMeshService_GetService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetServicesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ServiceMeshServiceServer).GetServices(ctx, in)
+		return srv.(ServiceMeshServiceServer).GetService(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ServiceMeshService_GetServices_FullMethodName,
+		FullMethod: ServiceMeshService_GetService_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ServiceMeshServiceServer).GetServices(ctx, req.(*GetServicesRequest))
+		return srv.(ServiceMeshServiceServer).GetService(ctx, req.(*GetServicesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ServiceMeshService_WatchServices_Handler(srv interface{}, stream grpc.ServerStream) error {
+func _ServiceMeshService_WatchService_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(WatchServicesRequest)
 	if err := stream.RecvMsg(m); err != nil {
 		return err
 	}
-	return srv.(ServiceMeshServiceServer).WatchServices(m, &serviceMeshServiceWatchServicesServer{stream})
+	return srv.(ServiceMeshServiceServer).WatchService(m, &serviceMeshServiceWatchServiceServer{stream})
 }
 
-type ServiceMeshService_WatchServicesServer interface {
+type ServiceMeshService_WatchServiceServer interface {
 	Send(*WatchServicesResponse) error
 	grpc.ServerStream
 }
 
-type serviceMeshServiceWatchServicesServer struct {
+type serviceMeshServiceWatchServiceServer struct {
 	grpc.ServerStream
 }
 
-func (x *serviceMeshServiceWatchServicesServer) Send(m *WatchServicesResponse) error {
+func (x *serviceMeshServiceWatchServiceServer) Send(m *WatchServicesResponse) error {
 	return x.ServerStream.SendMsg(m)
 }
 
@@ -192,8 +192,8 @@ var ServiceMeshService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*ServiceMeshServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetServices",
-			Handler:    _ServiceMeshService_GetServices_Handler,
+			MethodName: "GetService",
+			Handler:    _ServiceMeshService_GetService_Handler,
 		},
 		{
 			MethodName: "SignCertificate",
@@ -202,8 +202,8 @@ var ServiceMeshService_ServiceDesc = grpc.ServiceDesc{
 	},
 	Streams: []grpc.StreamDesc{
 		{
-			StreamName:    "WatchServices",
-			Handler:       _ServiceMeshService_WatchServices_Handler,
+			StreamName:    "WatchService",
+			Handler:       _ServiceMeshService_WatchService_Handler,
 			ServerStreams: true,
 		},
 	},

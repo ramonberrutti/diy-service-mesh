@@ -43,6 +43,7 @@ spec:
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
+          name: http
         env:
         - name: VERSION
           value: "1.0"
@@ -60,4 +61,4 @@ spec:
   ports:
   - protocol: TCP
     port: 80
-    targetPort: 8080
+    targetPort: http

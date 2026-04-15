@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"sync"
+	"syscall"
 	"time"
 
 	"google.golang.org/grpc"
@@ -30,10 +31,8 @@ import (
 	clientCorev1 "k8s.io/client-go/kubernetes/typed/core/v1"
 )
 
-var _ = informers.NewSharedInformerFactory(nil, 0)
-
 func main() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
 
 	// Create a new k8s client
@@ -60,9 +59,31 @@ func main() {
 	serviceInformer := factory.Core().V1().Services().Informer()
 	endpointInformer := factory.Discovery().V1().EndpointSlices().Informer()
 
+	if err := serviceInformer.AddIndexers(cache.Indexers{
+		"clusterIP": func(obj interface{}) ([]string, error) {
+			service, ok := obj.(*corev1.Service)
+			if !ok {
+				return nil, fmt.Errorf("unexpected type")
+			}
+
+			if len(service.Spec.ClusterIPs) != 0 {
+				return service.Spec.ClusterIPs, nil
+			}
+
+			if service.Spec.ClusterIP != "" {
+				return []string{service.Spec.ClusterIP}, nil
+			}
+
+			return nil, nil
+		},
+	}); err != nil {
+		panic(err)
+	}
+
 	// Creates our watcher where we are going to process the events and save the services and endpointsslices
 	w := &watcher{
-		services: make(map[string]*smv1pb.Service),
+		services:        make(map[string]*smv1pb.Service),
+		serviceInformer: serviceInformer,
 	}
 
 	// The informer is going to call the methods of the watcher when a event occurs.
@@ -199,6 +220,8 @@ func (s *serviceMeshServer) SignCertificate(ctx context.Context, req *smv1pb.Sig
 type watcher struct {
 	sync.Mutex
 	services map[string]*smv1pb.Service
+
+	serviceInformer cache.SharedIndexInformer
 }
 
 func (w *watcher) getServices(services []string) []*smv1pb.Service {
@@ -268,6 +291,18 @@ func (w *watcher) addEndpointSlice(obj any) {
 	}
 
 	key := endpoints.Namespace + "/" + serviceName
+
+	cacheService, exists, err := w.serviceInformer.GetIndexer().GetByKey(key)
+	if err != nil {
+		return
+	}
+
+	if exists {
+		service := cacheService.(*corev1.Service)
+		fmt.Printf("Service: %s --> EndpointSlice %s \n", service.Name, endpoints.Name)
+	} else {
+		fmt.Printf("NO EXIST Service: %s --> EndpointSlice %s \n", serviceName, endpoints.Name)
+	}
 
 	w.Lock()
 	defer w.Unlock()

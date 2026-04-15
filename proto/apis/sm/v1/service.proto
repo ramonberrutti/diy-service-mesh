@@ -2,18 +2,18 @@ syntax = "proto3";
 package sm.v1;
 
 service ServiceMeshService {
-  rpc GetServices(GetServicesRequest) returns (GetServicesResponse) {}
-  rpc WatchServices(WatchServicesRequest) returns (stream WatchServicesResponse) {}
+  rpc GetService(GetServiceRequest) returns (GetServiceResponse) {}
+  rpc WatchService(WatchServiceRequest) returns (stream WatchServiceResponse) {}
   
   // SignCertificate signs a certificate signing request (CSR) and returns the signed certificate.
   rpc SignCertificate(SignCertificateRequest) returns (SignCertificateResponse) {}
 }
 
-message GetServicesRequest {
-  repeated string services = 1;
+message GetServiceRequest {
+  string services = 1;
 }
 
-message GetServicesResponse {
+message GetServiceResponse {
   repeated Service services = 1;
 }
 
@@ -40,22 +40,14 @@ message Service {
     string pod_name = 3;
   }
 
-  message Canary {
-    string name = 1;
-    string namespace = 2; // Empty string means the same namespace as the service
-    int32 port = 3; // Empty string means the same port as the service
-    int32 weight = 4; // 0-100
-  }
-
   string name = 1;
   string namespace = 2;
   repeated Port ports = 3;
   repeated string cluster_ips = 4;
   repeated Endpoint endpoints = 5;
-  repeated Canary canaries = 6;
 
   // deleted is true if the service has been deleted from the mesh.
-  bool deleted = 7;
+  bool deleted = 6;
 }
 
 message SignCertificateRequest {

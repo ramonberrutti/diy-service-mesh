@@ -20,7 +20,6 @@ spec:
     metadata:
       labels:
         app: grpc-client
-        # service-mesh: enabled
     spec:
       containers:
       - name: grpc-client

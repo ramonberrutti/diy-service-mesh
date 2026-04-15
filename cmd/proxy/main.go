@@ -56,7 +56,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	_ = clientTLSConfig
+	_, _ = serverTLSConfig, clientTLSConfig
 
 	g, ctx := errgroup.WithContext(ctx)
 	// Inbound connection
